@@ -1,3 +1,4 @@
+
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
@@ -5,13 +6,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stegocrypt"
 version = "0.1.0"
-description = "Three-layer message protection with from-scratch AES-256-GCM, LSB steganography, encrypted image container"
-requires-python = ">=3.9"
-dependencies = ["numpy", "Pillow"]
-
-[project.optional-dependencies]
-dev = ["pytest", "matplotlib", "scipy"]
-web = ["flask"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "Pillow",
+    "Flask",
+    "matplotlib",
+    "scipy"
+]
 
 [project.scripts]
 stegocrypt = "stegocrypt.cli:main"
