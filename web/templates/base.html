@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}StegoCrypt{% endblock %} · StegoCrypt</title>
+<link rel="icon" href="{{ url_for('static', filename='images/emblem.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='images/emblem.svg') }}" alt="" width="44" height="44">
+      <span>Stego<b>Crypt</b></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('encrypt_page') }}">Encrypt &amp; Hide</a>
+      <a href="{{ url_for('decrypt_page') }}">Extract &amp; Decrypt</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer class="wrap foot">
+  <p>§ Educational project. The cryptography is hand-written from the mathematics and has not been
+  audited. This website adds no security of its own: secrets are processed in server memory, so run
+  it on your own machine and serve it over HTTPS if you ever deploy it. §</p>
+</footer>
+<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

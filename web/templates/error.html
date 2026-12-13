@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<section class="doc narrow">
+  <span class="stamp">Error {{ code }}</span>
+  <h1>Request refused</h1>
+  <p>{{ text }}</p>
+  <p><a class="btn" href="{{ url_for('index') }}">Return to the archive</a></p>
+</section>
+{% endblock %}

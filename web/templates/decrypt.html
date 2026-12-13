@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Extract &amp; Decrypt{% endblock %}
+{% block content %}
+{% if recovered is defined %}
+<section class="doc narrow" aria-live="polite">
+  <span class="stamp ok">Verified</span>
+  <h1>Recovered message</h1>
+  <pre class="recovered" id="recovered">{{ recovered }}</pre>
+  <p><button type="button" class="btn" id="copy-btn" data-copy="recovered">Copy message</button>
+     <a class="btn secondary" href="{{ url_for('decrypt_page') }}">Open another file</a></p>
+  <p class="note">The message is shown only in this response and is not stored on the server.</p>
+</section>
+{% else %}
+<section class="doc narrow">
+  <span class="stamp">File No. 002</span>
+  <h1>Extract &amp; Decrypt</h1>
+  {% if errors %}<div class="alert err" role="alert"><b>Rejected</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" enctype="multipart/form-data" id="decrypt-form" data-form="busy">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <fieldset class="modes"><legend>What are you uploading?</legend>
+      <label class="choice"><input type="radio" name="mode" value="stealth" {% if mode != 'max' %}checked{% endif %}>
+        <span><b>PNG image</b><br><small>Made in Stealth mode</small></span></label>
+      <label class="choice"><input type="radio" name="mode" value="max" {% if mode == 'max' %}checked{% endif %}>
+        <span><b>Encrypted file (.enc)</b><br><small>Made in Maximum Protection mode</small></span></label>
+    </fieldset>
+    <label for="file">Protected file</label>
+    <input id="file" type="file" name="file" required accept=".png,.enc,image/png">
+    <p class="file-info" id="file-info" aria-live="polite"></p>
+    <div data-mode-only="max">
+      <label for="image_password">Image password</label>
+      <div class="pw"><input id="image_password" type="password" name="image_password" autocomplete="off" maxlength="256"><button type="button" class="reveal" data-target="image_password">Show</button></div>
+    </div>
+    <label for="stego_key">Steganography key</label>
+    <div class="pw"><input id="stego_key" type="password" name="stego_key" required autocomplete="off" maxlength="256"><button type="button" class="reveal" data-target="stego_key">Show</button></div>
+    <label for="message_password">Message password</label>
+    <div class="pw"><input id="message_password" type="password" name="message_password" required autocomplete="off" maxlength="256"><button type="button" class="reveal" data-target="message_password">Show</button></div>
+    <button class="btn" type="submit" id="submit-btn">Extract &amp; decrypt</button>
+    <p class="busy" id="busy" hidden>Working… the hand-written ciphers are slow, this can take several seconds.</p>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

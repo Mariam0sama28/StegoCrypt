@@ -1,0 +1,6 @@
+numpy
+Pillow
+flask
+matplotlib
+scipy
+pytest

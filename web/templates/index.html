@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="doc hero">
+  <div>
+    <span class="stamp">Classified · Archive file</span>
+    <h1>StegoCrypt</h1>
+    <p class="lead">Protect a secret message twice over: scramble its contents, then hide the very
+    fact that it exists inside an ordinary picture.</p>
+    <p>Every cipher in this project (SHA-256, PBKDF2, AES-256, GCM) and the pixel hiding are
+    implemented by hand in Python, with no cryptography libraries. This website is a typewriter-era
+    front desk for that same code.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('encrypt_page') }}">Encrypt &amp; Hide</a>
+      <a class="btn secondary" href="{{ url_for('decrypt_page') }}">Extract &amp; Decrypt</a>
+    </div>
+  </div>
+  <img class="emblem" src="{{ url_for('static', filename='images/emblem.svg') }}" alt="A cipher disc with two rings of letters" width="300" height="300">
+</section>
+
+<section class="doc">
+  <h2>The procedure</h2>
+  <ol class="flow">
+    <li><span class="n">0</span>Secret message</li>
+    <li><span class="n">I</span>AES-256-GCM encryption</li>
+    <li><span class="n">II</span>LSB steganography</li>
+    <li><span class="n">III</span>Image encryption <small>(optional)</small></li>
+  </ol>
+  <div class="grid3">
+    <article class="card"><h3>I · Encryption</h3>
+      <p>The message is sealed with AES-256-GCM. The key comes from your message password through
+      PBKDF2. Any later change to the data makes decryption fail.</p></article>
+    <article class="card"><h3>II · Hiding</h3>
+      <p>The sealed bytes are written into the least significant bit of pixel values, at positions
+      chosen in secret order by your steganography key. The picture looks unchanged.</p></article>
+    <article class="card"><h3>III · Sealing the picture</h3>
+      <p>Optionally the whole PNG file is encrypted again with a third password, so it cannot even
+      be inspected or edited.</p></article>
+  </div>
+</section>
+
+<section class="doc">
+  <h2>Two protection modes</h2>
+  <div class="grid2">
+    <article class="card"><span class="stamp small">Stealth</span>
+      <p>Layers I and II. You receive a <b>PNG image</b> that looks like any other picture.
+      Nobody is told a secret exists, and the content is still encrypted.</p></article>
+    <article class="card"><span class="stamp small">Maximum protection</span>
+      <p>Layers I, II and III. You receive an <b>encrypted file (.enc)</b>. It looks like random
+      data, which shows that <i>something</i> is protected, but the picture inside is sealed.</p></article>
+  </div>
+  <p class="note">You need all your secrets again to recover a message, and nothing is stored on
+  this server, so a lost password cannot be recovered.</p>
+</section>
+{% endblock %}
