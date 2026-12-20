@@ -1,0 +1,110 @@
+{
+  "cover_sha256": "cfaffabdad5220addfbd2096a20e16a7fc4ce9e6e65f21d7ce16f08ddf49ff21",
+  "kdf_iterations": 1000,
+  "records": [
+    {
+      "attack": "baseline",
+      "modification": "none",
+      "extraction": "returned 80 bytes",
+      "authentication": "accepted",
+      "original_message_recovered": true,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "wrong message password",
+      "modification": "replace message password",
+      "extraction": "returned 80 bytes",
+      "authentication": "AuthenticationError",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "wrong stego key",
+      "modification": "replace position key",
+      "extraction": "ValueError",
+      "authentication": "not attempted",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "wrong image password",
+      "modification": "replace container password",
+      "extraction": "not attempted",
+      "authentication": "container AuthenticationError",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "container tamper",
+      "modification": "flip first salt bit",
+      "extraction": "not attempted",
+      "authentication": "container AuthenticationError",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "container truncated",
+      "modification": "remove final 9 bytes",
+      "extraction": "not attempted",
+      "authentication": "container AuthenticationError",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "stego tamper",
+      "modification": "flip first payload LSB",
+      "extraction": "returned 80 bytes",
+      "authentication": "AuthenticationError",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "invalid header",
+      "modification": "set 32 header bits to 1",
+      "extraction": "ValueError",
+      "authentication": "not attempted",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "payload truncated",
+      "modification": "embed encrypted blob without final 9 bytes",
+      "extraction": "returned 71 bytes",
+      "authentication": "AuthenticationError",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "JPEG 95",
+      "modification": "JPEG encode quality=95 (Pillow defaults)",
+      "extraction": "ValueError",
+      "authentication": "not attempted",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "JPEG 75",
+      "modification": "JPEG encode quality=75 (Pillow defaults)",
+      "extraction": "ValueError",
+      "authentication": "not attempted",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "JPEG 40",
+      "modification": "JPEG encode quality=40 (Pillow defaults)",
+      "extraction": "ValueError",
+      "authentication": "not attempted",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    },
+    {
+      "attack": "resize",
+      "modification": "resize to half width and height using bilinear interpolation",
+      "extraction": "ValueError",
+      "authentication": "not attempted",
+      "original_message_recovered": false,
+      "cover_unchanged": true
+    }
+  ]
+}

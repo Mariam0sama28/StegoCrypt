@@ -1,0 +1,84 @@
+{
+  "python_version": "3.14.10 (tags/v3.14.10:b703b2c, Oct 25 2026, 17:36:52) [MSC v.1944 64 bit (AMD64)]",
+  "operating_system": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "total_system_memory_bytes": 33505546240,
+  "numpy_version": "2.5.5",
+  "pillow_version": "13.0.0",
+  "cryptography_version": null,
+  "git_commit": "cf93b8d4779f8428695ae97dccaafae5bfa8fc93",
+  "project_kdf_iterations": 5000,
+  "benchmark_kdf_iterations": 5000,
+  "image_dimensions": [
+    256,
+    512,
+    1024
+  ],
+  "payload_sizes_bytes": [
+    100,
+    1024,
+    10240
+  ],
+  "warmup_count": 3,
+  "measured_repetitions": 30,
+  "stages": [
+    "pbkdf2",
+    "gcm_encrypt",
+    "gcm_decrypt",
+    "lsb_embed",
+    "lsb_extract",
+    "container_encrypt",
+    "container_decrypt"
+  ],
+  "timing_method": "time.perf_counter_ns around the operation only",
+  "memory_method": "Sampled process RSS every 2 ms; peak/current are nonnegative increases over pre-operation RSS",
+  "percentile_method": "NumPy percentile method=linear, successful runs only",
+  "limitations": [
+    "RSS is process-wide, sampled and allocator-dependent; short peaks may be missed.",
+    "Sampling runs concurrently and can affect timings.",
+    "GCM uses pre-derived keys and fresh random nonces; container and LSB APIs include KDF.",
+    "Any KDF override applies only inside this benchmark process.",
+    "Image file sizes depend on the deterministic cover pattern and PNG compression.",
+    "Parallel configuration workers can contend for CPU, memory and disk; execution mode is recorded per row."
+  ],
+  "start_timestamp": "2026-12-20T04:18:18.318290+00:00",
+  "end_timestamp": "2026-12-20T05:31:05.114226+00:00",
+  "status": "completed",
+  "issues": [],
+  "configuration_execution": {
+    "0": "serial",
+    "1": "serial",
+    "2": "serial",
+    "3": {
+      "mode": "parallel",
+      "start": "2026-12-20T05:02:21.629245+00:00",
+      "end": "2026-12-20T05:13:31.494971+00:00"
+    },
+    "6": {
+      "mode": "parallel",
+      "start": "2026-12-20T05:02:21.681609+00:00",
+      "end": "2026-12-20T05:13:45.416192+00:00"
+    },
+    "4": {
+      "mode": "parallel",
+      "start": "2026-12-20T05:02:21.629574+00:00",
+      "end": "2026-12-20T05:14:01.262914+00:00"
+    },
+    "5": {
+      "mode": "parallel",
+      "start": "2026-12-20T05:02:21.681379+00:00",
+      "end": "2026-12-20T05:19:20.170906+00:00"
+    },
+    "7": {
+      "mode": "parallel",
+      "start": "2026-12-20T05:13:35.607542+00:00",
+      "end": "2026-12-20T05:25:44.709961+00:00"
+    },
+    "8": {
+      "mode": "parallel",
+      "start": "2026-12-20T05:13:49.723150+00:00",
+      "end": "2026-12-20T05:31:04.309741+00:00"
+    }
+  },
+  "worker_limit": 4
+}

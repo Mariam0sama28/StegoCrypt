@@ -13,11 +13,12 @@ try:
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from flask import Flask, render_template, request, send_file, session
+from flask import Flask, jsonify, render_template, request, send_file, session
 from werkzeug.exceptions import HTTPException
 
 from . import service
 from .service import ServiceError
+from stegocrypt.trace import TraceCollector
 
 MAX_SECRET_LEN = 256
 MAX_MESSAGE_CHARS = 4000
@@ -91,6 +92,121 @@ def create_app(config=None):
     @app.get("/")
     def index():
         return render_template("index.html")
+
+    @app.get("/visualization")
+    def visualization_page():
+       return render_template("visualization.html")
+
+    
+    @app.post("/visualization/run")
+    def run_visualization():
+        errors = []
+        mode = request.form.get("mode", "")
+
+        if not csrf_ok():
+            errors.append(CSRF_FAIL)
+
+        if mode not in EXT:
+            errors.append("Choose a protection mode.")
+
+        message = request.form.get("message", "")
+
+        if not message.strip():
+            errors.append("The secret message is required.")
+        elif len(message) > MAX_MESSAGE_CHARS:
+            errors.append(
+                f"The message is limited to {MAX_MESSAGE_CHARS} characters."
+            )
+
+        check_secrets(errors, mode)
+
+        cover = request.files.get("cover")
+        if cover is None or not cover.filename:
+            errors.append("Upload a PNG cover image.")
+
+        if errors:
+            return jsonify(success=False, errors=errors), 400
+
+        work = tempfile.mkdtemp(prefix="stegocrypt_trace_")
+        trace = TraceCollector()
+
+        try:
+            cover_path = os.path.join(work, "cover.png")
+            cover.save(cover_path)
+
+            service.validate_png(cover_path)
+            service.check_capacity(cover_path, message)
+
+            output_path = os.path.join(
+                work,
+                "visualization-output" + EXT[mode]
+            )
+
+            image_password = (
+                request.form["image_password"]
+                if mode == "max"
+                else None
+            )
+
+            # Run the actual encryption pipeline and collect its trace.
+            service.protect(
+                cover_path,
+                message,
+                request.form["message_password"],
+                request.form["stego_key"],
+                output_path,
+                image_password,
+                trace=trace
+            )
+
+            output_size = os.path.getsize(output_path)
+
+            # Recover the message to verify the generated output.
+            recovered = service.recover(
+                output_path,
+                request.form["message_password"],
+                request.form["stego_key"],
+                image_password,
+                trace=trace
+            )
+
+            verified = recovered == message
+
+            trace.record(
+                "verification",
+                "completed",
+                {"matches_original": verified}
+            )
+
+            return jsonify(
+                success=True,
+                mode=mode,
+                output_size=output_size,
+                verified=verified,
+                trace=trace.to_dict()
+            )
+
+        except ServiceError as e:
+            return jsonify(
+                success=False,
+                errors=[str(e)]
+            ), 400
+
+        except Exception as e:
+            app.logger.warning(
+                "visualization failed: %s", type(e).__name__
+            )
+            return jsonify(
+                success=False,
+                errors=[
+                    "The experiment could not be completed. "
+                    "Check the inputs and try another PNG image."
+                ]
+            ), 400
+
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
 
     @app.route("/encrypt", methods=["GET", "POST"])
     def encrypt_page():

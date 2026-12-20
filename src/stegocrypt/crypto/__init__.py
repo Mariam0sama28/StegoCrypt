@@ -15,10 +15,56 @@ NONCE_LEN = 12
 __all__ = ["encrypt", "decrypt", "encrypt_bytes", "decrypt_bytes", "AuthenticationError", "kdf"]
 
 
-def encrypt_bytes(data: bytes, password: str) -> bytes:
-    salt, nonce = os.urandom(SALT_LEN), os.urandom(NONCE_LEN)  # fresh per call
-    return salt + nonce + seal(kdf.derive_key(password, salt), nonce, data)
+def encrypt_bytes(data, password, trace=None):
+    """Encrypt bytes and optionally record execution events."""
 
+    if trace:
+        trace.record(
+            "message_encryption",
+            "started",
+            {"input_bytes": len(data)},
+        )
+
+    salt = os.urandom(SALT_LEN)
+    nonce = os.urandom(NONCE_LEN)
+
+    if trace:
+        trace.record(
+            "key_derivation",
+            "started",
+            {"salt_bytes": len(salt)},
+        )
+
+    key = kdf.derive_key(password, salt)
+
+    if trace:
+        trace.record("key_derivation", "completed")
+
+        trace.record(
+            "aes_gcm",
+            "started",
+            {"input_bytes": len(data)},
+        )
+
+    encrypted = seal(key, nonce, data)
+
+    if trace:
+        trace.record(
+            "aes_gcm",
+            "completed",
+            {"encrypted_bytes": len(encrypted)},
+        )
+
+    result = salt + nonce + encrypted
+
+    if trace:
+        trace.record(
+            "message_encryption",
+            "completed",
+            {"output_bytes": len(result)},
+        )
+
+    return result
 
 def decrypt_bytes(blob: bytes, password: str) -> bytes:
     if len(blob) < SALT_LEN + NONCE_LEN + 16:
@@ -27,9 +73,12 @@ def decrypt_bytes(blob: bytes, password: str) -> bytes:
     nonce = blob[SALT_LEN:SALT_LEN + NONCE_LEN]
     return open_(kdf.derive_key(password, salt), nonce, blob[SALT_LEN + NONCE_LEN:])
 
-
-def encrypt(message: str, password: str) -> bytes:
-    return encrypt_bytes(message.encode("utf-8"), password)
+def encrypt(message: str, password: str, trace=None) -> bytes:
+    return encrypt_bytes(
+        message.encode("utf-8"),
+        password,
+        trace=trace,
+    )
 
 
 def decrypt(blob: bytes, password: str) -> str:

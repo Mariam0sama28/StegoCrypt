@@ -107,3 +107,33 @@ textarea{resize:vertical;min-height:120px}
   .facts{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 3D Pixel Laboratory */
+#pixel-3d-view {
+    width: 100%;
+    height: 480px !important;
+    min-height: 480px;
+    position: relative;
+    overflow: hidden;
+    background: #101923;
+    border: 1px solid #9b8050;
+    border-radius: 4px;
+}
+
+#pixel-3d-view canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.pixel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#pixel-counter {
+    font-weight: bold;
+    text-align: center;
+}

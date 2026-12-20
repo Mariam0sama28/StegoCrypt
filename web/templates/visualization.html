@@ -1,0 +1,205 @@
+
+{% extends "base.html" %}
+
+{% block title %}Visualization{% endblock %}
+
+{% block content %}
+<section class="doc">
+
+  <span class="stamp">Interactive Laboratory</span>
+
+  <h1>Execution Visualization</h1>
+
+  <p class="lead">
+    Observe the real execution of StegoCrypt, from message encryption
+    to image embedding and recovery verification.
+  </p>
+
+  <p class="note">
+    Every experiment uses the actual StegoCrypt encryption pipeline.
+    The visualization displays execution events and measured data.
+  </p>
+
+  <h2>Experiment Setup</h2>
+
+  <form
+    id="visualization-form"
+    action="{{ url_for('run_visualization') }}"
+    method="POST"
+    enctype="multipart/form-data"
+    class="card"
+  >
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label for="cover">Cover Image (PNG)</label>
+    <input
+      type="file"
+      id="cover"
+      name="cover"
+      accept=".png,image/png"
+      data-kind="png"
+      required
+    >
+    <p id="cover-info" class="hint"></p>
+
+    <label for="message">Secret Message</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="4"
+      maxlength="4000"
+      placeholder="Enter your secret message..."
+      required
+    ></textarea>
+
+    <label>Protection Mode</label>
+
+    <div class="grid2">
+
+      <label class="card">
+        <input
+          type="radio"
+          name="mode"
+          value="stealth"
+          checked
+        >
+        <strong>Stealth Mode</strong>
+        <p>
+          Encrypt the message and hide it inside the PNG image.
+        </p>
+      </label>
+
+      <label class="card">
+        <input
+          type="radio"
+          name="mode"
+          value="max"
+        >
+        <strong>Maximum Protection</strong>
+        <p>
+          Encrypt the message, hide it, then encrypt the image file.
+        </p>
+      </label>
+
+    </div>
+
+    <label for="message_password">Message Password</label>
+    <input
+      type="password"
+      id="message_password"
+      name="message_password"
+      maxlength="256"
+      required
+    >
+
+    <label for="stego_key">Steganography Key</label>
+    <input
+      type="password"
+      id="stego_key"
+      name="stego_key"
+      maxlength="256"
+      required
+    >
+
+    <div data-mode-only="max" hidden>
+      <label for="image_password">Image Password</label>
+      <input
+        type="password"
+        id="image_password"
+        name="image_password"
+        maxlength="256"
+        disabled
+      >
+    </div>
+
+    <button
+      type="submit"
+      id="visualization-submit-btn"
+      class="btn"
+    >
+      Run Experiment
+    </button>
+
+    <p id="visualization-busy" class="hint" hidden></p>
+
+  </form>
+
+  <h2>Execution Timeline</h2>
+
+  <div id="execution-timeline" class="card">
+    <p class="hint">
+      No execution recorded yet. Run an experiment to see
+      the actual processing stages.
+    </p>
+  </div>
+
+  <h2>Byte Explorer</h2>
+
+  <div id="byte-explorer" class="card">
+    <p class="hint">
+      Encrypted payload information will appear here.
+    </p>
+  </div>
+
+  
+<h2>3D Pixel Laboratory</h2>
+
+<div class="card">
+
+  <p class="hint">
+    Explore actual RGB pixel changes recorded during
+    StegoCrypt execution.
+  </p>
+
+  <div class="pixel-controls">
+    <button type="button" id="pixel-prev" class="btn">
+      Previous Pixel
+    </button>
+
+    <span id="pixel-counter">No pixel selected</span>
+
+    <button type="button" id="pixel-next" class="btn">
+      Next Pixel
+    </button>
+  </div>
+
+  <div
+    id="pixel-3d-view"
+    role="img"
+    aria-label="Interactive three-dimensional RGB pixel visualization"
+    style="width:100%; height:480px; position:relative; overflow:hidden;"
+  >
+    <p class="hint">Run an experiment to load the 3D model.</p>
+  </div>
+
+  <div id="selected-pixel-details">
+    <p class="hint">
+      Select a pixel to inspect its original and modified values.
+    </p>
+  </div>
+
+</div>
+
+<h2>Pixel Trace Records</h2>
+
+<div id="pixel-explorer" class="card">
+  <p class="hint">
+    Actual RGB channel positions and LSB changes
+    will appear here.
+  </p>
+</div>
+
+  <h2>Verification</h2>
+
+  <div id="verification-panel" class="card">
+    <p class="hint">
+      Verification results will appear after execution.
+    </p>
+  </div>
+
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/three.min.js') }}"></script>
+{% endblock %}

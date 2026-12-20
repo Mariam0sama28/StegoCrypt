@@ -62,22 +62,172 @@ def capacity_bytes(img_path: str) -> int:
     return max(0, (img.width * img.height * 3 - HEADER_BITS) // 8)
 
 
-def embed(img_path: str, blob: bytes, out_path: str, stego_key: str) -> None:
+def embed(
+    img_path: str,
+    blob: bytes,
+    out_path: str,
+    stego_key: str,
+    trace=None,
+) -> None:
     img = np.array(Image.open(img_path).convert("RGB"))
+    height, width, _ = img.shape
+
     flat = img.flatten()
     data = len(blob).to_bytes(4, "big") + blob
     bits = np.unpackbits(np.frombuffer(data, dtype=np.uint8))
+
     if len(bits) > len(flat):
-        raise ValueError(f"message too large: needs {len(bits)} bits, image holds {len(flat)}")
+        raise ValueError(
+            f"message too large: needs {len(bits)} bits, "
+            f"image holds {len(flat)}"
+        )
+
+    if trace:
+        trace.record(
+            "steganography",
+            "started",
+            {
+                "image_width": width,
+                "image_height": height,
+                "payload_bytes": len(blob),
+                "total_bytes_with_header": len(data),
+                "total_bits": len(bits),
+                "available_channels": len(flat),
+            },
+        )
+
     pos = PositionStream(len(flat), stego_key).take(len(bits))
+
+    # Capture original values before modifying the image.
+    original_values = flat[pos].copy()
+
     flat[pos] = (flat[pos] & 0xFE) | bits
+
+    if trace:
+        modified_values = flat[pos]
+
+        # Convert flattened RGB-channel positions to image coordinates.
+        pixel_indices = pos // 3
+        x_coordinates = pixel_indices % width
+        y_coordinates = pixel_indices // width
+
+        channel_names = np.array(["R", "G", "B"])
+
+        # Keep the trace compact: record the first 100 positions.
+        sample_count = min(100, len(pos))
+
+        samples = []
+        for i in range(sample_count):
+            samples.append({
+                "bit_index": i,
+                "x": int(x_coordinates[i]),
+                "y": int(y_coordinates[i]),
+                "channel": str(channel_names[pos[i] % 3]),
+                "bit_value": int(bits[i]),
+                "original_value": int(original_values[i]),
+                "modified_value": int(modified_values[i]),
+            })
+
+        trace.record(
+            "steganography",
+            "completed",
+            {
+                "embedded_bits": len(bits),
+                "changed_values": int(
+                    np.count_nonzero(original_values != modified_values)
+                ),
+                "sample_count": sample_count,
+                "samples": samples,
+            },
+        )
+
     Image.fromarray(flat.reshape(img.shape)).save(out_path, "PNG")
 
 
-def extract(img_path: str, stego_key: str) -> bytes:
-    flat = np.array(Image.open(img_path).convert("RGB")).flatten()
+
+def extract(img_path: str, stego_key: str, trace=None) -> bytes:
+    image = Image.open(img_path).convert("RGB")
+    width, height = image.size
+
+    flat = np.array(image).flatten()
     stream = PositionStream(len(flat), stego_key)
-    n = int.from_bytes(np.packbits(flat[stream.take(HEADER_BITS)] & 1).tobytes(), "big")
+
+    if trace:
+        trace.record(
+            "extraction",
+            "started",
+            {
+                "image_width": width,
+                "image_height": height,
+                "available_channels": len(flat),
+            },
+        )
+
+    # Read the 32-bit payload length header.
+    header_positions = stream.take(HEADER_BITS)
+    header_bits = flat[header_positions] & 1
+
+    n = int.from_bytes(
+        np.packbits(header_bits).tobytes(),
+        "big",
+    )
+
+    if trace:
+        trace.record(
+            "extraction",
+            "header_read",
+            {
+                "header_bits": HEADER_BITS,
+                "payload_bytes": n,
+            },
+        )
+
     if HEADER_BITS + 8 * n > len(flat):
-        raise ValueError("no valid hidden message (wrong key or no payload)")
-    return np.packbits(flat[stream.take(8 * n)] & 1).tobytes()
+        if trace:
+            trace.record(
+                "extraction",
+                "failed",
+                {"reason": "invalid_payload_length"},
+            )
+
+        raise ValueError(
+            "no valid hidden message (wrong key or no payload)"
+        )
+
+    # Read the actual hidden payload.
+    payload_positions = stream.take(8 * n)
+    payload_bits = flat[payload_positions] & 1
+
+    blob = np.packbits(payload_bits).tobytes()
+
+    if trace:
+        pixel_indices = payload_positions // 3
+        x_coordinates = pixel_indices % width
+        y_coordinates = pixel_indices // width
+        channel_names = np.array(["R", "G", "B"])
+
+        sample_count = min(100, len(payload_positions))
+
+        samples = []
+
+        for i in range(sample_count):
+            samples.append({
+                "bit_index": i,
+                "x": int(x_coordinates[i]),
+                "y": int(y_coordinates[i]),
+                "channel": str(channel_names[payload_positions[i] % 3]),
+                "bit_value": int(payload_bits[i]),
+            })
+
+        trace.record(
+            "extraction",
+            "completed",
+            {
+                "recovered_bytes": len(blob),
+                "recovered_bits": len(payload_bits),
+                "sample_count": sample_count,
+                "samples": samples,
+            },
+        )
+
+    return blob

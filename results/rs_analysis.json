@@ -1,0 +1,67 @@
+{
+  "cover_sha256": "cfaffabdad5220addfbd2096a20e16a7fc4ce9e6e65f21d7ce16f08ddf49ff21",
+  "settings": {
+    "mask": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "group_size": 4,
+    "payload_bytes": 300,
+    "kdf_iterations": 1000,
+    "grouping": "non-overlapping horizontal RGB channels"
+  },
+  "cover": {
+    "groups": 49152,
+    "counts": {
+      "positive": {
+        "regular": 18378,
+        "singular": 15226,
+        "unchanged": 15548
+      },
+      "negative": {
+        "regular": 18862,
+        "singular": 14843,
+        "unchanged": 15447
+      },
+      "flipped_positive": {
+        "regular": 15433,
+        "singular": 18163,
+        "unchanged": 15556
+      },
+      "flipped_negative": {
+        "regular": 21890,
+        "singular": 12078,
+        "unchanged": 15184
+      }
+    },
+    "estimated_embedding_rate": 0.12116400789265719
+  },
+  "stego": {
+    "groups": 49152,
+    "counts": {
+      "positive": {
+        "regular": 18338,
+        "singular": 15258,
+        "unchanged": 15556
+      },
+      "negative": {
+        "regular": 18888,
+        "singular": 14818,
+        "unchanged": 15446
+      },
+      "flipped_positive": {
+        "regular": 15464,
+        "singular": 18126,
+        "unchanged": 15562
+      },
+      "flipped_negative": {
+        "regular": 21834,
+        "singular": 12117,
+        "unchanged": 15201
+      }
+    },
+    "estimated_embedding_rate": 0.13872997814278806
+  }
+}

@@ -45,24 +45,150 @@ def check_capacity(cover_path: str, message: str) -> None:
         )
 
 
-def protect(cover_path, message, message_password, stego_key, out_path, image_password=None):
-    """Layers 1+2 (stealth) or 1+2+3 (maximum protection, when image_password is given)."""
-    blob = crypto.encrypt(message, message_password)
+def protect(
+    cover_path,
+    message,
+    message_password,
+    stego_key,
+    out_path,
+    image_password=None,
+    trace=None,
+):
+    """Layers 1+2 (stealth) or 1+2+3 (maximum protection)."""
+
+    if trace:
+        trace.record(
+            "pipeline",
+            "started",
+            {
+                "mode": (
+                    "stealth"
+                    if image_password is None
+                    else "maximum_protection"
+                )
+            },
+        )
+
+    # Layer 1: Message encryption
+    blob = crypto.encrypt(
+        message,
+        message_password,
+        trace=trace,
+    )
+
+    # Stealth mode: Layer 2 only
     if image_password is None:
-        stego.embed(cover_path, blob, out_path, stego_key)
+        stego.embed(
+            cover_path,
+            blob,
+            out_path,
+            stego_key,
+            trace=trace,
+        )
+
+        if trace:
+            trace.record("pipeline", "completed")
+
         return
+
+    # Maximum Protection: Layer 2 + Layer 3
     with tempfile.TemporaryDirectory() as tmp:
         tmp_png = os.path.join(tmp, "stego.png")
-        stego.embed(cover_path, blob, tmp_png, stego_key)
-        image_crypto.encrypt_file(tmp_png, out_path, image_password)
+
+        stego.embed(
+            cover_path,
+            blob,
+            tmp_png,
+            stego_key,
+            trace=trace,
+        )
+
+        if trace:
+            trace.record(
+                "image_encryption",
+                "started",
+            )
+
+        image_crypto.encrypt_file(
+            tmp_png,
+            out_path,
+            image_password,
+        )
+
+        if trace:
+            trace.record(
+                "image_encryption",
+                "completed",
+            )
+
+    if trace:
+        trace.record("pipeline", "completed")
 
 
-def recover(input_path, message_password, stego_key, image_password=None) -> str:
+def recover(
+    input_path,
+    message_password,
+    stego_key,
+    image_password=None,
+    trace=None,
+) -> str:
     """Reverse of protect(). Raises on any wrong secret or modified data."""
+
+    if trace:
+        trace.record(
+            "recovery_pipeline",
+            "started",
+            {
+                "mode": (
+                    "stealth"
+                    if image_password is None
+                    else "maximum_protection"
+                )
+            },
+        )
+
     with tempfile.TemporaryDirectory() as tmp:
         png = input_path
+
         if image_password is not None:
+            if trace:
+                trace.record(
+                    "image_decryption",
+                    "started",
+                )
+
             png = os.path.join(tmp, "stego.png")
-            image_crypto.decrypt_file(input_path, png, image_password)
+
+            image_crypto.decrypt_file(
+                input_path,
+                png,
+                image_password,
+            )
+
             validate_png(png)
-        return crypto.decrypt(stego.extract(png, stego_key), message_password)
+
+            if trace:
+                trace.record(
+                    "image_decryption",
+                    "completed",
+                )
+
+        blob = stego.extract(
+            png,
+            stego_key,
+            trace=trace,
+        )
+
+        message = crypto.decrypt(
+            blob,
+            message_password,
+        )
+
+        if trace:
+            trace.record(
+                "recovery_pipeline",
+                "completed",
+                {"recovered_message_bytes": len(message.encode("utf-8"))},
+            )
+
+        return message

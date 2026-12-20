@@ -1,0 +1,19 @@
+## wrong_key.py (exit 0)
+image password : rejected -> AuthenticationError
+stego key      : rejected -> ValueError
+message pw     : rejected -> AuthenticationError
+
+## tamper.py (exit 0)
+container tamper: detected -> AuthenticationError
+pixel tamper    : detected -> AuthenticationError
+
+## jpeg_compression.py (exit 0)
+JPEG q=95: message LOST -> ValueError
+JPEG q=75: message LOST -> ValueError
+
+## detection_analysis.py (exit 0, plot redirected to temporary directory)
+MSE=0.007111  PSNR=69.61 dB
+values changed: 0.711%
+chi-square cover: stat=854.3 dof=127 p=0.0000
+chi-square stego: stat=835.1 dof=127 p=0.0000
+saved results/histograms.png
